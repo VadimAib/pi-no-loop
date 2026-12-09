@@ -99,16 +99,12 @@ PI_LOOPGUARD=monitor PI_LOOPGUARD_LOG=./guard.log pi -e ./loopguard.ts
 
 The extension stays zero-dependency in all modes (only `node:fs`/`node:path`/env).
 
-## Known limitations (documented, accepted)
+## Known limitations (accepted)
 
 1. B blocks explicit "run it N times" requirements — the sanctioned bypass is a single script-file run (one call).
 2. D does not see "copies" with *different* stems (`probe_batch.ts` ≠ `probe.ts`) — different names = different entities, by design.
 3. C occasionally fires on legit repeated pairs; bounded by cooldown and cap.
 4. Outputs shorter than `MIN_OUT_LEN` are excluded from A's dedup (tested trade-off).
-
-## Evidence
-
-End-to-end results across 8+ configurations (no-guard baseline, prompt-rules, dedup-only, this guard; two model families) are in the development journal: `docs-dev/test-journal.md` (development-only, not part of the shipped package).
 
 ## License
 
