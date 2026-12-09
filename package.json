@@ -1,0 +1,9 @@
+{
+  "name": "pi-loop-guard",
+  "version": "0.1.0",
+  "description": "Deterministic anti-loop guard for the Pi coding agent: blocks repeated calls, hidden bash loops, call cycles, and copy-file sprawl before they burn tokens.",
+  "license": "MIT",
+  "pi": {
+    "extensions": ["./loopguard.ts"]
+  }
+}

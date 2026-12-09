@@ -1,0 +1,18 @@
+# dev-only material (kept locally for continued development, not shipped)
+docs-dev/
+tests/
+
+# run artifacts
+node_modules/
+*.log
+run.jsonl
+sessions/
+probe*.ts
+probe*.mjs
+recheck.ts
+stability.ts
+ESCALATE.md
+out_*.txt
+check_run_*.out
+server.log
+server.pid
