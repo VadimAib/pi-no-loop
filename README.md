@@ -4,7 +4,7 @@ Deterministic anti-loop guard for the Pi coding agent: a zero-dependency extensi
 
 ## Install
 
-**Recommended (the pi way):** install from npm so pi loads it in every session:
+**Recommended:** install from npm so pi loads it in every session:
 
 ```sh
 pi install npm:pi-no-loop
@@ -12,29 +12,13 @@ pi install npm:pi-no-loop
 
 `pi install` reads `package.json` (the `pi.extensions` field points at `./loopguard.ts`), copies the extension into your pi extensions dir, and adds it to settings. After that it loads automatically — no manual copying, no clone.
 
-**Not on npm yet?** install straight from this repo:
-
-```sh
-# from a local clone
-pi install .
-
-# or directly from GitHub (pins a tag)
-pi install git:github.com/VadimAib/pi-no-loop@v0.1.0
-```
-
 **Quick test without installing:**
 
 ```sh
 pi -e ./loopguard.ts
-# non-interactive:
-pi -p -e ./loopguard.ts "your task"
-# once published:
-pi -e npm:pi-no-loop
 ```
 
 **Per-project (without installing):** copy `loopguard.ts` to `<project>/.pi/extensions/loopguard.ts` — auto-discovered once the project is trusted, hot-reload via `/reload`.
-
-**Global (all projects):** copy `loopguard.ts` to `~/.pi/agent/extensions/loopguard.ts`.
 
 No config required. Tunables are constants at the top of `loopguard.ts` (see "Tuning").
 
