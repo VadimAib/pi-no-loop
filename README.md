@@ -1,4 +1,4 @@
-# pi-loop-guard
+# pi-no-loop
 
 Deterministic anti-loop guard for the Pi coding agent: a zero-dependency extension that blocks the 4th identical tool call, hidden bash for-loops, repeating A-B-C call patterns, and numeric copy-file sprawl — before they burn tokens. Each block ships guidance ("write one parameterized script", "write an ESCALATE note") instead of a bare stop.
 
@@ -7,7 +7,7 @@ Deterministic anti-loop guard for the Pi coding agent: a zero-dependency extensi
 **Recommended (the pi way):** install from npm so pi loads it in every session:
 
 ```sh
-pi install npm:pi-loop-guard
+pi install npm:pi-no-loop
 ```
 
 `pi install` reads `package.json` (the `pi.extensions` field points at `./loopguard.ts`), copies the extension into your pi extensions dir, and adds it to settings. After that it loads automatically — no manual copying, no clone.
@@ -19,7 +19,7 @@ pi install npm:pi-loop-guard
 pi install .
 
 # or directly from GitHub (pins a tag)
-pi install git:github.com/VadimAib/pi-loop-guard@v0.1.0
+pi install git:github.com/VadimAib/pi-no-loop@v0.1.0
 ```
 
 **Quick test without installing:**
@@ -29,7 +29,7 @@ pi -e ./loopguard.ts
 # non-interactive:
 pi -p -e ./loopguard.ts "your task"
 # once published:
-pi -e npm:pi-loop-guard
+pi -e npm:pi-no-loop
 ```
 
 **Per-project (without installing):** copy `loopguard.ts` to `<project>/.pi/extensions/loopguard.ts` — auto-discovered once the project is trusted, hot-reload via `/reload`.
@@ -112,16 +112,16 @@ Which knob for which symptom:
 
 | Variable | Values | Effect |
 |---|---|---|
-| `PI_LOOPGUARD` | `monitor` | monitor-only: detectors log what they *would* block (same guidance text) but never block — measure a model's raw looping before turning enforcement on |
+| `PI_NO_LOOP` | `monitor` | monitor-only: detectors log what they *would* block (same guidance text) but never block — measure a model's raw looping before turning enforcement on |
 | | *(unset)* | default: full enforcement (blocking) |
-| `PI_LOOPGUARD_LOG` | a path | append one line per block/would-block to that path |
+| `PI_NO_LOOP_LOG` | a path | append one line per block/would-block to that path |
 | | `off` | disable block logging |
 | | *(unset)* | default: `loopguard-blocks.log` in the agent's working directory |
 
 Example — monitor-only run with its own log file:
 
 ```sh
-PI_LOOPGUARD=monitor PI_LOOPGUARD_LOG=./guard.log pi -e ./loopguard.ts
+PI_NO_LOOP=monitor PI_NO_LOOP_LOG=./guard.log pi -e ./loopguard.ts
 ```
 
 The extension stays zero-dependency in all modes (only `node:fs`/`node:path`/env).

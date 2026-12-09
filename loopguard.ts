@@ -16,11 +16,11 @@
  * escape hatch that also covers legit "task requires N runs").
  *
  * Modes:
- *  PI_LOOPGUARD=monitor   monitor-only: detectors log what they would block
+ *  PI_NO_LOOP=monitor   monitor-only: detectors log what they would block
  *                         (same guidance text) but never actually block.
- *  PI_LOOPGUARD_LOG=<p>   append a one-line entry per block to <p>
+ *  PI_NO_LOOP_LOG=<p>   append a one-line entry per block to <p>
  *                         (default: loopguard-blocks.log in the agent cwd;
- *                         PI_LOOPGUARD_LOG=off disables logging).
+ *                         PI_NO_LOOP_LOG=off disables logging).
  */
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import fs from "node:fs";
@@ -30,12 +30,12 @@ const REPEAT_LIMIT = 3; // block the 4th
 const MIN_OUT_LEN = 20; // shorter outputs still count (v1 blind spot)
 const FOR_ITER_MIN = 3; // block for-loops with >= 3 iterations
 const COPY_HEAD_LEN = 150; // normalized head compared for copy detection
-const MONITOR_ONLY = process.env.PI_LOOPGUARD === "monitor";
+const MONITOR_ONLY = process.env.PI_NO_LOOP === "monitor";
 const LOG_PATH: string | null =
-  process.env.PI_LOOPGUARD_LOG === "off"
+  process.env.PI_NO_LOOP_LOG === "off"
     ? null
-    : process.env.PI_LOOPGUARD_LOG
-      ? path.resolve(process.env.PI_LOOPGUARD_LOG)
+    : process.env.PI_NO_LOOP_LOG
+      ? path.resolve(process.env.PI_NO_LOOP_LOG)
       : path.join(process.cwd(), "loopguard-blocks.log");
 
 function logBlock(prefix: string, detail: string): void {

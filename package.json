@@ -1,16 +1,16 @@
 {
-  "name": "pi-loop-guard",
+  "name": "pi-no-loop",
   "version": "0.1.0",
   "type": "module",
   "description": "Deterministic anti-loop guard for the Pi coding agent: blocks repeated calls, hidden bash loops, call cycles, and copy-file sprawl before they burn tokens.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/VadimAib/pi-loop-guard.git"
+    "url": "git+https://github.com/VadimAib/pi-no-loop.git"
   },
-  "homepage": "https://github.com/VadimAib/pi-loop-guard#readme",
+  "homepage": "https://github.com/VadimAib/pi-no-loop#readme",
   "bugs": {
-    "url": "https://github.com/VadimAib/pi-loop-guard/issues"
+    "url": "https://github.com/VadimAib/pi-no-loop/issues"
   },
   "keywords": [
     "pi-package",
