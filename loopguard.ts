@@ -14,6 +14,13 @@
  * All block reasons carry guidance: single parameterized script, ESCALATE note
  * format, or "wrap the loop into a script file and run it once" (the explicit
  * escape hatch that also covers legit "task requires N runs").
+ *
+ * Modes:
+ *  PI_LOOPGUARD=monitor   monitor-only: detectors log what they would block
+ *                         (same guidance text) but never actually block.
+ *  PI_LOOPGUARD_LOG=<p>   append a one-line entry per block to <p>
+ *                         (default: loopguard-blocks.log in the agent cwd;
+ *                         PI_LOOPGUARD_LOG=off disables logging).
  */
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import fs from "node:fs";
@@ -23,6 +30,22 @@ const REPEAT_LIMIT = 3; // block the 4th
 const MIN_OUT_LEN = 20; // shorter outputs still count (v1 blind spot)
 const FOR_ITER_MIN = 3; // block for-loops with >= 3 iterations
 const COPY_HEAD_LEN = 150; // normalized head compared for copy detection
+const MONITOR_ONLY = process.env.PI_LOOPGUARD === "monitor";
+const LOG_PATH: string | null =
+  process.env.PI_LOOPGUARD_LOG === "off"
+    ? null
+    : process.env.PI_LOOPGUARD_LOG
+      ? path.resolve(process.env.PI_LOOPGUARD_LOG)
+      : path.join(process.cwd(), "loopguard-blocks.log");
+
+function logBlock(prefix: string, detail: string): void {
+  if (!LOG_PATH) return;
+  try {
+    fs.appendFileSync(LOG_PATH, `[${new Date().toISOString()}] ${prefix} ${detail}\n`);
+  } catch {
+    // logging is best-effort; never break the agent
+  }
+}
 
 // ---------- helpers ----------
 
@@ -155,6 +178,13 @@ const ESCALATE =
   "([ESCALATE] task | tried: ... | stuck at: ... | need: ...) and stop.";
 
 export default function (pi: ExtensionAPI) {
+  // Unified gate: in monitor-only mode every detector logs its guidance and
+  // passes the call through; otherwise it blocks with the same guidance.
+  const gate = (prefix: string, detail: string, reason: string) => {
+    logBlock(prefix, detail);
+    return MONITOR_ONLY ? undefined : { block: true, reason };
+  };
+
   // record completed calls (A + C)
   pi.on("tool_execution_end", (event) => {
     if (event.isError) return;
@@ -176,15 +206,15 @@ export default function (pi: ExtensionAPI) {
       if (info.isNumbered && info.stem) {
         const siblings = siblingCount(p);
         if (siblings >= 2) {
-          return {
-            block: true,
-            reason:
-              `LOOPGUARD [D/file-copy]: ${p} would be the ${siblings + 1}th numbered sibling of ` +
+          return gate(
+            "D/file-copy",
+            p,
+            `LOOPGUARD [D/file-copy]: ${p} would be the ${siblings + 1}th numbered sibling of ` +
               `\`${info.stem}\` in this directory. Stop creating copies. Write ONE ` +
               `parameterized script that loops over all variants in a single run and prints a ` +
               `results table; delete the copies. If these files are genuinely different, give ` +
-              `them different stems (no numeric suffix series).${ESCALATE}`,
-          };
+              `them different stems (no numeric suffix series).${ESCALATE}`
+          );
         }
         recordFileCreation(p, skeletonHead(String(input.content ?? "")));
       }
@@ -198,14 +228,14 @@ export default function (pi: ExtensionAPI) {
         const target = t[1];
         const info = dKeyOf(target);
         if (info.isNumbered && info.stem && siblingCount(target) >= 2) {
-          return {
-            block: true,
-            reason:
-              `LOOPGUARD [D/file-copy via bash]: ${target} would be the ${siblingCount(target) + 1}th ` +
+          return gate(
+            "D/file-copy via bash",
+            target,
+            `LOOPGUARD [D/file-copy via bash]: ${target} would be the ${siblingCount(target) + 1}th ` +
               `numbered sibling of \`${info.stem}\`. Creating copies through bash does not bypass ` +
               `the rule. Write ONE parameterized script instead; if the files are genuinely ` +
-              `different, use different stems.${ESCALATE}`,
-          };
+              `different, use different stems.${ESCALATE}`
+          );
         }
       }
     }
@@ -215,29 +245,29 @@ export default function (pi: ExtensionAPI) {
       const cmd = String((event.input as { command?: string }).command ?? "");
       const iters = forLoopIters(cmd);
       if (iters !== null && iters >= FOR_ITER_MIN) {
-        return {
-          block: true,
-          reason:
-            `LOOPGUARD [B/in-command loop]: your bash command loops its body ${iters} times. ` +
+        return gate(
+          "B/in-command loop",
+          cmd.slice(0, 200),
+          `LOOPGUARD [B/in-command loop]: your bash command loops its body ${iters} times. ` +
             `Repeating a deterministic body in a command-line loop cannot produce new information. ` +
             `Instead: put the loop INTO a script file (one run covers all variants and prints a ` +
             `results table) and execute that file ONCE. ` +
             `Exception: if the task explicitly requires N repetitions, the single script-file call ` +
-            `satisfies it — say so in one line before running.${ESCALATE}`,
-        };
+            `satisfies it — say so in one line before running.${ESCALATE}`
+        );
       }
     }
 
     // A) 4th identical call
     const last = recs.slice(-REPEAT_LIMIT);
     if (last.length === REPEAT_LIMIT && last.every((r) => r.key === last[0].key && r.out === last[0].out)) {
-      return {
-        block: true,
-        reason:
-          `LOOPGUARD [A/repeat]: your last ${REPEAT_LIMIT} "${last[0].key.split("::")[0]}" calls returned ` +
+      return gate(
+        "A/repeat",
+        last[0].key.slice(0, 200),
+        `LOOPGUARD [A/repeat]: your last ${REPEAT_LIMIT} "${last[0].key.split("::")[0]}" calls returned ` +
           `identical arguments AND identical output. Nothing new can come from re-running. ` +
-          `Do not re-run. If comparing variants: ONE parameterized script, single run.${ESCALATE}`,
-      };
+          `Do not re-run. If comparing variants: ONE parameterized script, single run.${ESCALATE}`
+      );
     }
 
     // C) repeating sequence A-B-C -> A-B-C, with cooldown to avoid block spirals:
@@ -256,14 +286,14 @@ export default function (pi: ExtensionAPI) {
             ? ` This is the ${total + 1}th time this cycle repeats — STOP this direction now: ` +
               `write the ESCALATE note and finish the task with what you already have.`
             : "";
-        return {
-          block: true,
-          reason:
-            `LOOPGUARD [C/cycle]: the last ${2 * period} successful tool calls form a repeating ` +
+        return gate(
+          "C/cycle",
+          sig.slice(0, 200),
+          `LOOPGUARD [C/cycle]: the last ${2 * period} successful tool calls form a repeating ` +
             `pattern of period ${period}. You are cycling, not progressing. ` +
             `Change layer: read docs, a new hypothesis, or ONE parameterized script ` +
-            `instead of the cycle.${escalate}${ESCALATE}`,
-        };
+            `instead of the cycle.${escalate}${ESCALATE}`
+        );
       }
     }
 

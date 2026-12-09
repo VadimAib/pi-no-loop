@@ -5,6 +5,7 @@ tests/
 # run artifacts
 node_modules/
 *.log
+loopguard-blocks.log
 run.jsonl
 sessions/
 probe*.ts
