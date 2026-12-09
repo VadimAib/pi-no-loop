@@ -1,14 +1,42 @@
 {
   "name": "pi-loop-guard",
   "version": "0.1.0",
+  "type": "module",
   "description": "Deterministic anti-loop guard for the Pi coding agent: blocks repeated calls, hidden bash loops, call cycles, and copy-file sprawl before they burn tokens.",
   "license": "MIT",
-  "pi": {
-    "extensions": ["./loopguard.ts"]
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VadimAib/pi-loop-guard.git"
   },
+  "homepage": "https://github.com/VadimAib/pi-loop-guard#readme",
+  "bugs": {
+    "url": "https://github.com/VadimAib/pi-loop-guard/issues"
+  },
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "pi",
+    "anti-loop",
+    "loop-guard",
+    "agent"
+  ],
   "files": [
     "loopguard.ts",
     "README.md",
     "LICENSE"
-  ]
+  ],
+  "pi": {
+    "extensions": [
+      "./loopguard.ts"
+    ]
+  },
+  "scripts": {
+    "test": "node tests/unit-helpers.mjs"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.8.0"
+  }
 }
