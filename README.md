@@ -126,25 +126,6 @@ PI_LOOPGUARD=monitor PI_LOOPGUARD_LOG=./guard.log pi -e ./loopguard.ts
 
 The extension stays zero-dependency in all modes (only `node:fs`/`node:path`/env).
 
-## Publishing to npm
-
-The package is npm-ready: `name: pi-loop-guard`, `files` limited to the 3 public files, `pi.extensions` pointing at `./loopguard.ts`, zero runtime dependencies. `docs-dev/` and `tests/` stay local — they are in `.gitignore` and excluded from the npm `files` filter.
-
-```sh
-# 1. Log in to npm (once)
-npm login
-
-# 2. Publish (from this repo)
-npm publish --access public
-
-# 3. Users install it:
-pi install npm:pi-loop-guard
-# or quick-test:
-pi -e npm:pi-loop-guard
-```
-
-Only the `files` list from `package.json` is published, so dev-only folders never leave your machine.
-
 ## Known limitations (accepted)
 
 1. B blocks explicit "run it N times" requirements — the sanctioned bypass is a single script-file run (one call).
