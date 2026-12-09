@@ -4,10 +4,31 @@ Deterministic anti-loop guard for the Pi coding agent: a zero-dependency extensi
 
 ## Install
 
-- **Quick test:** `pi -e ./loopguard.ts` (or non-interactive: `pi -p -e ./loopguard.ts "your task"`)
-- **Per-project:** copy `loopguard.ts` to `<project>/.pi/extensions/loopguard.ts` (auto-discovered once the project is trusted, hot-reload via `/reload`)
-- **Global:** copy `loopguard.ts` to `~/.pi/agent/extensions/loopguard.ts` (applies to all projects)
-- **As a pi package:** `pi install <your-scope>/pi-loop-guard` (manifest in `package.json`)
+**Recommended (the pi way):** install the extension from this repo so pi loads it automatically:
+
+```sh
+# from a local clone of this repo
+pi install .
+
+# or straight from GitHub (pins a tag — recommended)
+pi install git:github.com/VadimAib/pi-loop-guard@v0.1.0
+```
+
+`pi install` reads `package.json` (the `pi.extensions` field points at `./loopguard.ts`), copies the extension into your pi extensions dir, and adds it to settings. After that it loads in every session — no manual copying.
+
+**Quick test without installing:**
+
+```sh
+pi -e ./loopguard.ts
+# non-interactive:
+pi -p -e ./loopguard.ts "your task"
+```
+
+**Per-project (without installing):** copy `loopguard.ts` to `<project>/.pi/extensions/loopguard.ts` — auto-discovered once the project is trusted, hot-reload via `/reload`.
+
+**Global (all projects):** copy `loopguard.ts` to `~/.pi/agent/extensions/loopguard.ts`.
+
+**As an npm package:** `pi install <your-scope>/pi-loop-guard` — see "Publishing to npm" below.
 
 No config required. Tunables are constants at the top of `loopguard.ts` (see "Tuning").
 
@@ -98,6 +119,27 @@ PI_LOOPGUARD=monitor PI_LOOPGUARD_LOG=./guard.log pi -e ./loopguard.ts
 ```
 
 The extension stays zero-dependency in all modes (only `node:fs`/`node:path`/env).
+
+## Publishing to npm
+
+The repo is zero-dependency and ships exactly 5 files (`loopguard.ts`, `README.md`, `LICENSE`, `package.json`, `.gitignore`); `docs-dev/` and `tests/` stay local (in `.gitignore` and in the npm `files` filter).
+
+```sh
+# 1. Log in to npm (once)
+npm login
+
+# 2. Scope the package. Edit package.json:
+#    "name": "@your-scope/pi-loop-guard"
+#    (keep `pi.extensions` → `./loopguard.ts`)
+
+# 3. Publish
+npm publish --access public
+
+# 4. Users install it:
+pi install @your-scope/pi-loop-guard
+```
+
+Only the `files` list from `package.json` is published, so dev-only folders never leave your machine.
 
 ## Known limitations (accepted)
 

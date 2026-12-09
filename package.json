@@ -5,5 +5,10 @@
   "license": "MIT",
   "pi": {
     "extensions": ["./loopguard.ts"]
-  }
+  },
+  "files": [
+    "loopguard.ts",
+    "README.md",
+    "LICENSE"
+  ]
 }
