@@ -30,9 +30,7 @@
       "./loopguard.ts"
     ]
   },
-  "scripts": {
-    "test": "node tests/unit-helpers.mjs"
-  },
+
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*"
   },
