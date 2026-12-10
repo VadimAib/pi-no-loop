@@ -19,11 +19,16 @@
  *  PI_NO_LOOP=monitor   monitor-only: detectors log what they would block
  *                         (same guidance text) but never actually block.
  *  PI_NO_LOOP_LOG=<p>   append a one-line entry per block to <p>
- *                         (default: loopguard-blocks.log in the agent cwd;
+ *                         (default: ~/.pi/agent/loopguard-blocks.log;
  *                         PI_NO_LOOP_LOG=off disables logging).
+ *
+ * The log never lands in the agent's working directory: a block entry carries
+ * the full command line, and the working directory is usually a repository
+ * that may be published.
  */
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 const REPEAT_LIMIT = 3; // block the 4th
@@ -36,7 +41,7 @@ const LOG_PATH: string | null =
     ? null
     : process.env.PI_NO_LOOP_LOG
       ? path.resolve(process.env.PI_NO_LOOP_LOG)
-      : path.join(process.cwd(), "loopguard-blocks.log");
+      : path.join(os.homedir(), ".pi", "agent", "loopguard-blocks.log");
 
 function logBlock(prefix: string, detail: string): void {
   if (!LOG_PATH) return;

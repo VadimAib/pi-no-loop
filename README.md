@@ -100,7 +100,7 @@ Which knob for which symptom:
 | | *(unset)* | default: full enforcement (blocking) |
 | `PI_NO_LOOP_LOG` | a path | append one line per block/would-block to that path |
 | | `off` | disable block logging |
-| | *(unset)* | default: `loopguard-blocks.log` in the agent's working directory |
+| | *(unset)* | default: `~/.pi/agent/loopguard-blocks.log` |
 
 Example — monitor-only run with its own log file:
 
@@ -108,7 +108,10 @@ Example — monitor-only run with its own log file:
 PI_NO_LOOP=monitor PI_NO_LOOP_LOG=./guard.log pi -e ./loopguard.ts
 ```
 
-The extension stays zero-dependency in all modes (only `node:fs`/`node:path`/env).
+The extension stays zero-dependency in all modes (only `node:fs`/`node:os`/`node:path`/env).
+
+The default log lives outside the working directory on purpose: a block entry carries the
+full command line, and the working directory is usually a repository that may be published.
 
 ## Known limitations (accepted)
 
