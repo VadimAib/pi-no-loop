@@ -98,9 +98,16 @@ function skeletonHead(s: string): string {
 
 /** Returns loop iteration count if the command's first `for` loop repeats its body >= FOR_ITER_MIN. */
 function forLoopIters(command: string): number | null {
-  const m = command.match(/for\s+\w+\s+in\s+(.+?)\s*;?\s*do\b/i);
+  // strip heredoc bodies before matching
+  const stripped = command.replace(/<<-?\s*'?\w+'?\s*\n[\s\S]*?\n\s*\w+\s*$/m, "");
+  const m = stripped.match(/for\s+(\w+)\s+in\s+(.+?)\s*;?\s*do\b/i);
   if (!m) return null;
-  let spec = m[1].trim();
+  const varName = m[1];
+  // require loop variable to appear in body
+  const bodyMatch = stripped.match(/do\b([\s\S]*?)done/i);
+  const body = bodyMatch ? bodyMatch[1] : "";
+  if (!body.includes("$" + varName)) return null;
+  let spec = m[2].trim();
   const spec2 = spec.replace(/\s*\(.*\)\s*$/, (w) => w.replace(/[()$]/g, " ").trim());
   const seqM = spec2.match(/seq\s+/i);
   if (seqM) {
@@ -110,9 +117,9 @@ function forLoopIters(command: string): number | null {
     const b = nums.length >= 2 ? nums[1] : nums[0] ?? 1;
     return b >= a ? Math.floor((b - a) / step) + 1 : 1;
   }
-  const range = spec.match(/^(?:\{?\$?\{\d+\.\.(\d+)\}?)$|^(\d+)\.\.(\d+)$/);
+  const range = spec.match(/^(?:\{?\$?\{(\d+)\.\.(\d+)\}?)$|^(\d+)\.\.(\d+)$/);
   if (range) {
-    const end = range[1] ? +range[1] : +range[3];
+    const end = range[2] ? +range[2] : +range[4];
     return end;
   }
   if (spec.includes("$(")) return null; // uncountable subshell — leave alone
@@ -135,6 +142,7 @@ function detectCycle(keys: string[]): number | null {
 type Rec = { key: string; out: string };
 const recs: Rec[] = []; // completed calls (for A)
 const keys: string[] = []; // call key sequence (for C)
+const startArgs = new Map<string, unknown>(); // toolCallId -> args (from tool_execution_start)
 const cCooldown = new Map<string, number>(); // sig -> seqNo when cooldown ends
 const cCounts = new Map<string, number>(); // sig -> total C blocks
 let seqNo = 0;
@@ -190,10 +198,17 @@ export default function (pi: ExtensionAPI) {
     return MONITOR_ONLY ? undefined : { block: true, reason };
   };
 
+  // record args from start (end event has no args)
+  pi.on("tool_execution_start", (event) => {
+    startArgs.set(event.toolCallId, (event as any).args);
+  });
+
   // record completed calls (A + C)
   pi.on("tool_execution_end", (event) => {
     if (event.isError) return;
-    const key = event.toolName + "::" + canon(event.args);
+    const args = startArgs.get(event.toolCallId);
+    startArgs.delete(event.toolCallId);
+    const key = event.toolName + "::" + canon(args);
     const out = extractText(event.result).slice(0, 4000);
     if (out.length >= MIN_OUT_LEN) recs.push({ key, out });
     if (recs.length > 8) recs.shift();
