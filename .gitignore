@@ -1,5 +1,4 @@
 # dev-only material (kept locally for continued development, not shipped)
-docs-dev/
 tests/
 
 # run artifacts
@@ -17,3 +16,9 @@ out_*.txt
 check_run_*.out
 server.log
 server.pid
+
+# BEGIN pi-dev-workspace
+.dev/
+AGENTS.md
+.pi/skills/
+# END pi-dev-workspace
