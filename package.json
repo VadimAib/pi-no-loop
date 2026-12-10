@@ -1,6 +1,6 @@
 {
   "name": "pi-no-loop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Deterministic anti-loop guard for the Pi coding agent: blocks repeated calls, hidden bash loops, call cycles, and copy-file sprawl before they burn tokens.",
   "license": "MIT",
@@ -30,7 +30,6 @@
       "./loopguard.ts"
     ]
   },
-
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*"
   },
